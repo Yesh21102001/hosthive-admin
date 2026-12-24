@@ -19,6 +19,7 @@ const PATHS = {
   edit: "M4 20h4L19 9l-4-4L4 16zM13 7l4 4",
   trash: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5",
   close: "M6 6l12 12M18 6L6 18",
+  menu: "M4 7h16M4 12h16M4 17h16",
 };
 
 export function Icon({ name }) {
@@ -29,9 +30,12 @@ export function Icon({ name }) {
   );
 }
 
-// The HostHive wordmark with the honeycomb (public/logo.png, 900×505).
-export function Logo({ className = "" }) {
-  return <img className={`logo ${className}`.trim()} src="/logo.png" alt="HostHive – Websites that work" width={900} height={505} />;
+// The HostHive wordmark with the honeycomb (900×505). "light" has white text for dark backgrounds.
+export function Logo({ variant = "dark" }) {
+  return (
+    <img className="logo" src={variant === "light" ? "/logo-light.png" : "/logo.png"}
+      alt="HostHive – Websites that work" width={900} height={505} />
+  );
 }
 
 export function PageHead({ title, subtitle, children }) {

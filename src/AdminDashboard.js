@@ -26,6 +26,15 @@ export default function AdminDashboard() {
   const [customers, setCustomers] = useState([]);
   const [dialog, setDialog] = useState(null); // { type: "project" | "customer" | "delete", ... }
   const [toast, setToast] = useState(null);
+  const [navOpen, setNavOpen] = useState(false); // phones and tablets: sidebar menu open
+  const [collapsed, setCollapsed] = useState(false); // desktop: icon-only sidebar
+
+  useEffect(() => {
+    if (!navOpen) return;
+    const close = (event) => { if (event.key === "Escape") setNavOpen(false); };
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, [navOpen]);
 
   useEffect(() => {
     if (!toast) return;
@@ -131,25 +140,70 @@ export default function AdminDashboard() {
     applyData(await api.listProjects());
   })} />;
 
+  // Phones and tablets: the sidebar slides in over the page. Desktop: it collapses to icons.
+  function toggleNav() {
+    if (window.matchMedia("(max-width: 1100px)").matches) setNavOpen((open) => !open);
+    else setCollapsed((value) => !value);
+  }
+  function go(next) {
+    setView(next);
+    setNavOpen(false);
+    window.scrollTo(0, 0);
+  }
+  const signOut = () => run(async () => {
+    await api.logout();
+    setSignedIn(false);
+    setView({ id: "overview" });
+  });
+  const current = VIEWS.find(({ id }) => id === view.id);
+  const appClass = ["app", collapsed && "app--collapsed", navOpen && "app--nav-open"].filter(Boolean).join(" ");
+
   return (
-    <div className="app" aria-busy={busy}>
-      <aside className="sidebar">
-        <div className="brand"><Logo /></div>
+    <div className={appClass} aria-busy={busy}>
+      <aside className="sidebar" id="sidebar">
+        <div className="sidebar__brand">
+          <Logo variant="light" />
+          <span className="sidebar__mark" aria-hidden="true">H</span>
+        </div>
         <div className="nav-label">Workspace</div>
         <nav aria-label="Main">
           {VIEWS.map(({ id, label }) => (
-            <button key={id} type="button" aria-current={view.id === id ? "page" : undefined} onClick={() => setView({ id })}>
+            <button key={id} type="button" title={label} aria-current={view.id === id ? "page" : undefined} onClick={() => go({ id })}>
               <Icon name={id} /><span>{label}</span>
               {id !== "overview" && <small>{id === "projects" ? projects.length : customers.length}</small>}
             </button>
           ))}
         </nav>
-        <div className="sidebar__foot">
-          <button type="button" onClick={() => run(async () => { await api.logout(); setSignedIn(false); setView({ id: "overview" }); })}><Icon name="signout" /><span>Sign out</span></button>
-        </div>
       </aside>
+      <div className="scrim" aria-hidden="true" onClick={() => setNavOpen(false)} />
+
+      <div className="shell">
+        <header className="topbar">
+          <button type="button" className="icon-button topbar__toggle" aria-label="Menu" aria-controls="sidebar"
+            aria-expanded={navOpen} onClick={toggleNav}>
+            <Icon name="menu" />
+          </button>
+          <form className="topbar__search" role="search" onSubmit={(event) => {
+            event.preventDefault();
+            go({ id: "projects", query: event.currentTarget.elements.q.value.trim() });
+          }}>
+            <Icon name="search" />
+            <input name="q" type="search" placeholder="Search projects…" aria-label="Search projects" />
+          </form>
+          <div className="topbar__user">
+            <span className="topbar__avatar" aria-hidden="true">A</span>
+            <span className="topbar__name">Admin</span>
+            <button type="button" className="icon-button" title="Sign out" aria-label="Sign out" onClick={signOut}>
+              <Icon name="signout" />
+            </button>
+          </div>
+        </header>
 
       <main className="main">
+        <nav className="crumbs" aria-label="Breadcrumb">
+          {view.id === "overview" ? <span>Home</span> : <button type="button" onClick={() => go({ id: "overview" })}>Home</button>}
+          {view.id !== "overview" && <><span aria-hidden="true">/</span><span aria-current="page">{current.label}</span></>}
+        </nav>
         {error && !dialog && <p role="alert" className="notice">{error}</p>}
         {view.id === "overview" && (
           <Overview
@@ -160,11 +214,13 @@ export default function AdminDashboard() {
             onAddCustomer={() => editCustomer({})}
             onEdit={editProject}
             onStage={changeStage}
-            onShowStage={(stage) => setView({ id: "projects", stage })}
+            onShowStage={(stage) => go({ id: "projects", stage })}
+            onShowCustomers={() => go({ id: "customers" })}
           />
         )}
         {view.id === "projects" && (
           <Projects
+            key={`${view.stage || ""}|${view.query || ""}`}
             projects={projects}
             customerName={customerName}
             initialStage={view.stage || ""}
@@ -184,10 +240,11 @@ export default function AdminDashboard() {
             onEdit={editCustomer}
             onDelete={(item) => setDialog({ type: "delete", kind: "customer", item })}
             onAddProject={(customer) => editProject({ customerId: customer.id })}
-            onShowProjects={(customer) => setView({ id: "projects", query: customer.name })}
+            onShowProjects={(customer) => go({ id: "projects", query: customer.name })}
           />
         )}
       </main>
+      </div>
 
       {dialog?.type === "project" && (
         <ProjectEditor
