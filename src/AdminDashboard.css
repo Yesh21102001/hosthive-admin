@@ -1,11 +1,13 @@
-/* Colours follow the public website: navy, corporate blue, and the logo's honey yellow. */
+/* Colours come from the logo: navy wordmark (#0b2540) and honeycomb yellow (#ffc803). */
 :root {
-  --navy: #0a2540;
+  --navy: #0b2540;
   --navy-2: #15385f;
-  --accent: #245dd8;
-  --accent-hover: #0a5bb5;
-  --accent-soft: #e7f1fc;
-  --honey: #fec80a;
+  --accent: #0b2540;
+  --accent-hover: #15385f;
+  --accent-soft: #fff4cc;
+  --honey: #ffc803;
+  --honey-deep: #e5a800;
+  --honey-soft: #fff8e1;
   --bg: #f6f8fb;
   --surface: #ffffff;
   --ink: #0b1b33;
@@ -104,8 +106,9 @@ input::placeholder { color: var(--muted); }
 .thumb img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
 .thumb__fallback { display: grid; place-items: center; height: 100%; color: var(--accent); font-weight: 700; }
 
- .brand { display:flex; align-items:center; gap:10px; margin:0 10px; color:var(--ink); font-weight:800; font-size:20px; letter-spacing:-.6px; }
-.brand b { display:grid; place-items:center; width:34px; height:38px; background:var(--honey); clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%); }
+.brand { display:flex; align-items:center; margin:0 6px; }
+.logo { display:block; width:auto; height:auto; max-width:100%; }
+.sidebar .logo { width:168px; }
 .nav-label { margin:36px 12px 12px; text-transform:uppercase; font-size:11px; letter-spacing:1.3px; color:var(--muted); font-weight:700; }
 .sidebar small { margin-left:auto; font-size:12px; }
 .sidebar__foot { border-top:1px solid var(--line); padding-top:12px; }
@@ -319,8 +322,7 @@ dialog::backdrop { background: rgba(10, 37, 64, 0.5); }
 .login__form .button span { font-size: 20px; }
 .login__form .button:disabled { opacity: .7; cursor: wait; }
 .login__error { margin-top: -10px; color: var(--danger); font-size: 13px; }
-.login__content > a { justify-self: center; color: var(--muted); text-decoration: none; font-weight: 600; }
-.login__content > a:hover, .login__input button:hover { color: var(--accent-hover); text-decoration: underline; }
+.login__input button:hover { color: var(--accent-hover); text-decoration: underline; }
 
 @media (max-width: 980px) {
   .main { padding-inline: 24px; }
@@ -328,8 +330,9 @@ dialog::backdrop { background: rgba(10, 37, 64, 0.5); }
 
 }
 
-/* Phones, tablets and narrow windows: sidebar becomes a top bar, table rows become stacked cards. */
+/* Phones, tablets and narrow windows: sidebar becomes a top bar with bottom tabs. */
 @media (max-width: 1100px) {
+  .icon-button { width: 44px; height: 44px; }
   .app { display: block; }
   .sidebar { z-index: 5; flex-direction: row; align-items: center; gap: 4px; height: 60px; padding: 0 12px; }
 
@@ -344,8 +347,10 @@ dialog::backdrop { background: rgba(10, 37, 64, 0.5); }
   .stage { min-height: 40px; }
   .linked .stage { min-height: 0; }
   .board { grid-template-columns: repeat(5, 240px); }
+}
 
-
+/* Below 860px the table no longer fits, so each row becomes a stacked card. */
+@media (max-width: 860px) {
   .table, .table tbody { display: block; }
   .table thead { display: none; }
   .table tr { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; padding: 16px; border-bottom: 1px solid var(--line); }
@@ -354,7 +359,6 @@ dialog::backdrop { background: rgba(10, 37, 64, 0.5); }
   .table td:first-child, .table .cell-customer { width: 100%; text-align: left; }
   .table .cell-actions { margin-left: auto; }
   .unit { display: inline; font-weight: 500; }
-  .icon-button { width: 44px; height: 44px; }
 }
 
 @media (max-width: 480px) {
@@ -368,6 +372,120 @@ dialog::backdrop { background: rgba(10, 37, 64, 0.5); }
 
   .toolbar select:not(.stage) { flex: 1 1 40%; width: auto; }
   .work .thumb { width: 52px; }
+}
+
+/* Touch and small screens */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+button, a, select, label { -webkit-tap-highlight-color: transparent; }
+.drawer__body { overscroll-behavior: contain; }
+.drawer__foot { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+.toast-region { width: max-content; max-width: calc(100vw - 32px); }
+
+@media (max-width: 1100px) {
+  /* The 1100px rule above sets margin-right:auto on every .brand; keep the sign-in logo centred. */
+  .login .brand { margin: 0 auto; }
+  .main { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  .toast-region { bottom: calc(80px + env(safe-area-inset-bottom)); }
+  .sidebar { padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right)); }
+}
+
+/* Phones: iOS Safari zooms into any field under 16px, so fields use 16px here. */
+@media (max-width: 760px) {
+  input:not([type="radio"]), select, textarea { font-size: 16px; }
+  .stage { font-size: 15px; }
+
+  /* Board: one column at a time with the next one peeking in, snapping between columns. */
+  .board {
+    grid-template-columns: repeat(5, 84%);
+    margin-inline: -16px;
+    padding-inline: 16px;
+    scroll-padding-inline: 16px;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+  }
+  .column { scroll-snap-align: start; min-height: 260px; }
+
+  /* Drawer fills the phone; footer buttons share the width. */
+  .drawer__head { padding: 12px 16px; }
+  .drawer__body { padding: 16px 16px 24px; }
+  .drawer__foot { padding-inline: 16px; }
+  .drawer__foot .button { flex: 1; min-height: 46px; }
+  .preview .thumb { width: 104px; }
+}
+
+@media (max-width: 760px) {
+  .search input::placeholder { font-size: 14px; }
+}
+
+/* Phones: search on its own row, filters two per row, layout switch full width. */
+@media (max-width: 480px) {
+  .toolbar { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .toolbar .search, .toolbar .segmented { grid-column: 1 / -1; }
+  .toolbar select:not(.stage) { width: 100%; min-width: 0; padding-inline: 10px 4px; font-size: 15px; text-overflow: ellipsis; }
+  .toolbar select:last-of-type:nth-of-type(odd) { grid-column: 1 / -1; }
+}
+
+@media (max-width: 420px) {
+  .field-row, .choice { grid-template-columns: 1fr; }
+  .confirm__actions { flex-direction: column-reverse; }
+  .confirm__actions .button { min-height: 46px; }
+  .customer { padding: 16px; }
+}
+
+/* ---------- Brand refresh: navy and honey from the logo ---------- */
+:root {
+  --radius: 14px;
+  --shadow: 0 1px 2px #0b25400a, 0 6px 16px -8px #0b25401f;
+}
+h1 { font-size: 1.7rem; }
+.button--primary:focus-visible { outline-color: var(--honey-deep); }
+
+/* Sidebar */
+@media (min-width: 1101px) {
+  .app { grid-template-columns: 240px minmax(0, 1fr); }
+  .sidebar { padding: 26px 16px 18px; }
+  .sidebar .brand { margin: 0 8px; }
+}
+.sidebar nav button { position: relative; }
+.sidebar [aria-current="page"] { background: var(--honey-soft); color: var(--navy); }
+.sidebar [aria-current="page"] .icon { color: var(--honey-deep); }
+.sidebar small { padding: 1px 8px; border-radius: 999px; background: var(--bg); color: var(--muted); font-weight: 600; }
+.sidebar [aria-current="page"] small { background: var(--honey); color: var(--navy); }
+@media (min-width: 1101px) {
+  .sidebar nav [aria-current="page"]::before {
+    content: ""; position: absolute; left: -16px; top: 9px; bottom: 9px; width: 4px;
+    border-radius: 0 4px 4px 0; background: var(--honey);
+  }
+}
+
+/* Overview: the first metric is a navy headline card */
+.metrics > div:first-child {
+  border-color: var(--navy);
+  background: radial-gradient(circle at 100% 0, #ffc80330, transparent 60%), var(--navy);
+}
+.metrics > div:first-child dt { color: #c5d3e4; }
+.metrics > div:first-child dd { color: #fff; }
+.metrics div:first-child .icon { background: var(--honey); color: var(--navy); }
+.bars__fill { background: linear-gradient(90deg, var(--honey-deep), var(--honey)); }
+.table tbody tr:hover { background: #fffdf4; }
+
+/* Sign in */
+.login {
+  background:
+    radial-gradient(640px 420px at 100% 0, #ffc80326, transparent 70%),
+    radial-gradient(560px 420px at 0 100%, #0b25401a, transparent 70%),
+    radial-gradient(#d6e0ee 0.8px, transparent 1px) center / 20px 20px,
+    #f4f6fa;
+}
+.login .brand { justify-self: center; margin: 0 auto; }
+.login .logo { width: 220px; }
+.login__form { border-top: 4px solid var(--honey); }
+
+/* Top bar on phones and tablets */
+@media (max-width: 1100px) {
+  .sidebar { height: 66px; box-shadow: 0 1px 0 var(--line), 0 6px 16px -12px #0b254040; border-right: 0; }
+  .sidebar .brand { margin: 0 auto 0 2px; }
+  .sidebar .logo { width: auto; height: 52px; }
 }
 
 @media (prefers-reduced-motion: reduce) { .drawer { animation: none; } .switch__track, .switch__track::after { transition: none; } }

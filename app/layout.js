@@ -8,6 +8,14 @@ export const metadata = {
   icons: { icon: "/icon.png" },
 };
 
+// viewport-fit=cover lets env(safe-area-inset-*) keep the bottom bar clear of the iPhone home indicator.
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#ffffff",
+};
+
 export default function RootLayout({ children }) {
   return (
     <html lang="en">

@@ -9,7 +9,7 @@ import ProjectEditor from "./ProjectEditor";
 import Projects from "./Projects";
 import * as api from "./api";
 import { STAGES } from "./stages";
-import { Icon, Modal, SITE_URL } from "./ui";
+import { Icon, Logo, Modal } from "./ui";
 import "./AdminDashboard.css";
 
 const VIEWS = [
@@ -134,7 +134,7 @@ export default function AdminDashboard() {
   return (
     <div className="app" aria-busy={busy}>
       <aside className="sidebar">
-        <div className="brand"><b aria-hidden="true">H</b>HostHive</div>
+        <div className="brand"><Logo /></div>
         <div className="nav-label">Workspace</div>
         <nav aria-label="Main">
           {VIEWS.map(({ id, label }) => (
@@ -145,7 +145,6 @@ export default function AdminDashboard() {
           ))}
         </nav>
         <div className="sidebar__foot">
-          <a href={SITE_URL} target="_blank" rel="noreferrer"><Icon name="external" /><span>View website</span></a>
           <button type="button" onClick={() => run(async () => { await api.logout(); setSignedIn(false); setView({ id: "overview" }); })}><Icon name="signout" /><span>Sign out</span></button>
         </div>
       </aside>

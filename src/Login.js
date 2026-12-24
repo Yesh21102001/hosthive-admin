@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { SITE_URL } from "./ui";
+import { Logo } from "./ui";
 
 export default function Login({ onSignIn, error, busy }) {
   const [visible, setVisible] = useState(false);
@@ -9,7 +9,7 @@ export default function Login({ onSignIn, error, busy }) {
   return (
     <main className="login">
       <div className="login__content">
-        <div className="brand"><b aria-hidden="true">H</b>HostHive</div>
+        <div className="brand"><Logo /></div>
         <form
           className="login__form"
           aria-labelledby="login-title"
@@ -52,7 +52,6 @@ export default function Login({ onSignIn, error, busy }) {
             {!busy && <span aria-hidden="true">&rarr;</span>}
           </button>
         </form>
-        <a href={SITE_URL}><span aria-hidden="true">&larr;</span> Back to website</a>
       </div>
     </main>
   );

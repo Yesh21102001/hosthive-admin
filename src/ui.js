@@ -29,6 +29,11 @@ export function Icon({ name }) {
   );
 }
 
+// The HostHive wordmark with the honeycomb (public/logo.png, 900×505).
+export function Logo({ className = "" }) {
+  return <img className={`logo ${className}`.trim()} src="/logo.png" alt="HostHive – Websites that work" width={900} height={505} />;
+}
+
 export function PageHead({ title, subtitle, children }) {
   return (
     <header className="page-head">
